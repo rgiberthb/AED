@@ -15,7 +15,7 @@ Requiere Java 17 o superior y Maven.
 
 | Comando | Descripción |
 |---|---|
-| `add project <nombre>` | Crea un proyecto |
+| `add project <nombre>` | Crea un proyecto (el nombre no puede repetirse) |
 | `add task <proyecto> <descripción>` | Crea una tarea con el siguiente ID numérico libre |
 | `add task <proyecto> --id <ID> <descripción>` | Crea una tarea con un ID propio (solo letras y dígitos) |
 | `check <ID>` / `uncheck <ID>` | Marca o desmarca una tarea |
@@ -66,7 +66,7 @@ El dominio no conoce la consola ni el reloj del sistema.
 - **Tiempo.** El dominio pide la fecha a su propia abstracción `Calendar`. En producción se
   usa `SystemCalendar` y en las pruebas un calendario fijo (`() -> fecha`).
 - **Errores.** Las reglas de negocio lanzan `DomainException` (`ProjectNotFound`,
-  `TaskNotFound`, `DuplicateTaskId`, valores inválidos). Los errores de sintaxis se
+  `TaskNotFound`, `DuplicateProject`, `DuplicateTaskId`, valores inválidos). Los errores de sintaxis se
   convierten en `UsageError`. El bucle de `TaskList` muestra el mensaje y sigue funcionando.
 
 ## Modelo de dominio
@@ -112,7 +112,8 @@ datos a la infraestructura y nunca se mezclan ambos papeles en una misma clase.
 
 - **Vistas.** `TaskView` es el eje de extensión. Las implementaciones actuales son
   `ByProjectView`, `DueTodayView`, `ByCreationDateView` y `ByDeadlineView`; las dos últimas
-  comparten `GroupedView`, que agrupa por cualquier clave `Comparable`. Añadir una vista no
+  comparten `GroupedView`, que agrupa por cualquier clave `Comparable`. Cada vista decide
+  sus títulos; por ejemplo, «No deadline» lo pone `ByDeadlineView`, no el objeto de valor. Añadir una vista no
   modifica `TaskBoard`, y registrarla en la consola es una línea en la tabla de vistas del parser.
 - **Comandos.** `CommandParser` asocia palabras clave con fábricas de `Command` en una tabla
   en lugar de usar un `switch`. Cada comando de aplicación tiene una única responsabilidad.
@@ -136,5 +137,5 @@ datos a la infraestructura y nunca se mezclan ambos papeles en una misma clase.
   calendario fijo, y comprueban la salida exacta de la consola en cada comando, incluidos los
   errores.
 - **Unitarias** (`domain/*Test`): cubren los objetos de valor (validación, igualdad y orden),
-  el generador de IDs y `TaskBoard` con sus vistas, comparando objetos `Report` sin pasar por
+  la entidad `Task`, el generador de IDs y `TaskBoard` con sus vistas, comparando objetos `Report` sin pasar por
   la consola.
