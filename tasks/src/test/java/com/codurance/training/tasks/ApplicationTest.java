@@ -242,6 +242,35 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void deleteRemovesATaskPermanently() {
+        String output = runCommands(
+                "add project p",
+                "add task p First",
+                "add task p --id second Second",
+                "delete second",
+                "check second",
+                "delete second",
+                "show"
+        );
+        assertThat(output, containsString("Could not find a task with an ID of second." + NL));
+        assertThat(output, containsString("p" + NL + "    [ ] 1: First" + NL + NL));
+        assertThat(output, not(containsString("[ ] second: Second")));
+    }
+
+    @Test
+    public void deletedIdsCanBeReused() {
+        String output = runCommands(
+                "add project p",
+                "add task p --id x Old",
+                "delete x",
+                "add task p --id x New",
+                "show"
+        );
+        assertThat(output, containsString("    [ ] x: New" + NL));
+        assertThat(output, not(containsString("already exists")));
+    }
+
+    @Test
     public void quitEndsTheSession() {
         String output = runCommands();
         assertThat(output, is("> "));

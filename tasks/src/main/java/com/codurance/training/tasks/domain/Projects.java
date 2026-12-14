@@ -30,6 +30,17 @@ public final class Projects {
         throw new TaskNotFound(id);
     }
 
+    void delete(TaskId id) {
+        for (Project project : byName.values()) {
+            Optional<Task> task = project.find(id);
+            if (task.isPresent()) {
+                project.remove(task.get());
+                return;
+            }
+        }
+        throw new TaskNotFound(id);
+    }
+
     boolean contain(TaskId id) {
         return byName.values().stream().anyMatch(project -> project.find(id).isPresent());
     }

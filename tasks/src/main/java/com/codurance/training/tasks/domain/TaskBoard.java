@@ -39,6 +39,10 @@ public final class TaskBoard {
         projects.task(id).assignDeadline(deadline);
     }
 
+    public void delete(TaskId id) {
+        projects.delete(id);
+    }
+
     public Report view(TaskView view) {
         return view.render(projects);
     }

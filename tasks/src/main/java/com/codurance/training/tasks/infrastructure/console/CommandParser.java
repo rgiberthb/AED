@@ -6,6 +6,7 @@ import com.codurance.training.tasks.application.AddTaskWithId;
 import com.codurance.training.tasks.application.AssignDeadline;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.Command;
+import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.ReportPresenter;
 import com.codurance.training.tasks.application.ShowView;
 import com.codurance.training.tasks.application.UncheckTask;
@@ -37,6 +38,7 @@ public final class CommandParser {
         commands.put("check", args -> new CheckTask(board, taskId(args, "check <task ID>")));
         commands.put("uncheck", args -> new UncheckTask(board, taskId(args, "uncheck <task ID>")));
         commands.put("deadline", args -> deadline(board, args));
+        commands.put("delete", args -> new DeleteTask(board, taskId(args, "delete <task ID>")));
         commands.put("today", args -> new ShowView(board, new DueTodayView(calendar), presenter));
         commands.put("help", args -> new Help(out));
     }

@@ -79,6 +79,22 @@ public class TaskBoardTest {
         board.addTask(SECRETS, new TaskId("1"), new Description("clash"));
     }
 
+    @Test
+    public void deletesTasksForGood() {
+        board.addTask(SECRETS, new Description("keep"));
+        board.addTask(SECRETS, new Description("drop"));
+
+        board.delete(new TaskId("2"));
+
+        assertThat(board.view(new ByProjectView()), is(new Report(List.of(
+                new Section("secrets", List.of(new TaskLine(false, "1", "keep")))))));
+    }
+
+    @Test(expected = TaskNotFound.class)
+    public void cannotDeleteUnknownTasks() {
+        board.delete(new TaskId("1"));
+    }
+
     @Test(expected = TaskNotFound.class)
     public void cannotAssignADeadlineToAnUnknownTask() {
         board.assignDeadline(new TaskId("7"), new Deadline(java.time.LocalDate.of(2026, 12, 24)));
