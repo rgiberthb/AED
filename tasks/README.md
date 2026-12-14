@@ -1,8 +1,8 @@
 # Task List
 
 Aplicación de consola para gestionar tareas. Partía de un código con mucha obsesión por los
-tipos primitivos (todo eran `String`, `long` y `Map`), así que se ha ido refactorizando poco a
-poco hacia un modelo de dominio y, sobre eso, se han añadido las funcionalidades nuevas.
+tipos primitivos (todo eran `String`, `long` y `Map`), así que lo he ido refactorizando poco a
+poco hacia un modelo de dominio y, sobre eso, he añadido las funcionalidades nuevas.
 
 ## Cómo ejecutarlo
 
@@ -27,13 +27,12 @@ Hace falta Java 17 o superior y Maven.
 - `view by deadline`: agrupadas por fecha límite, con las que no tienen plazo al final
 - `help`, `quit`
 
-## Cómo se ha hecho
+## Cómo lo he hecho
 
-Primero se escribieron pruebas de sistema que fijaban el comportamiento original. Después se
-refactorizó y, solo entonces, se añadieron las funcionalidades. Antes de cada funcionalidad se
-refactorizaba únicamente la parte del código que iba a tocar. Por ejemplo, `Calendar` se
-introdujo justo antes de `today` y `CreatedAt` justo antes de `view by date`. Se puede seguir
-en el historial de commits.
+Primero escribí pruebas de sistema para fijar el comportamiento original. Después refactoricé
+y, solo entonces, añadí las funcionalidades. Antes de cada funcionalidad refactorizaba
+únicamente la parte del código que iba a tocar. Por ejemplo, introduje `Calendar` justo antes de
+`today` y `CreatedAt` justo antes de `view by date`. Se puede seguir en el historial de commits.
 
 ## Estructura
 
@@ -55,7 +54,7 @@ Objetos de valor (inmutables, se validan al crearse):
   concreto.
 - `CreatedAt`: la fecha de creación de la tarea.
 
-Las validaciones y la lógica de cada dato están en su propio objeto. Por ejemplo, el formato
+He puesto las validaciones y la lógica de cada dato en su propio objeto. Por ejemplo, el formato
 del ID se comprueba en `TaskId`, y si una fecha es la de hoy, en `Deadline`.
 
 Entidades:
@@ -72,21 +71,21 @@ Entidades:
 - Para mostrar algo, el dominio devuelve un `Report`, que es solo un conjunto de records sin
   lógica (`Report`, `Section`, `TaskLine`), y `ConsoleReportPresenter` lo imprime. Así hay
   objetos con comportamiento por un lado y registros de datos por otro, sin mezclarlos.
-- La fecha de hoy se pide a la interfaz `Calendar`. En la aplicación se usa el reloj del sistema
+- La fecha de hoy la pido a la interfaz `Calendar`. En la aplicación uso el reloj del sistema
   y en las pruebas una fecha fija.
-- Los errores de negocio son excepciones del dominio (`TaskNotFound`, `DuplicateTaskId`…) y la
-  consola solo muestra su mensaje.
+- Los errores de negocio los he modelado como excepciones del dominio (`TaskNotFound`,
+  `DuplicateTaskId`…) y la consola solo muestra su mensaje.
 
 ## Extensibilidad
 
-Cada forma de ver las tareas implementa `TaskView` (`ByProjectView`, `DueTodayView`,
+He hecho que cada forma de ver las tareas implemente `TaskView` (`ByProjectView`, `DueTodayView`,
 `ByCreationDateView` y `ByDeadlineView`), así que añadir una vista nueva no obliga a cambiar
-`TaskBoard`. Los comandos se registran en una tabla del parser en vez de en un `switch`.
+`TaskBoard`. Los comandos los registro en una tabla del parser en vez de usar un `switch`.
 
 ## Sobre los primitivos
 
-En el dominio, los primitivos solo aparecen en constructores, variables locales y campos
-privados. Hay algunas excepciones que vienen de Java:
+En el dominio he dejado los primitivos solo en constructores, variables locales y campos
+privados. Hay algunas excepciones que vienen de Java y que he aceptado:
 
 - `toString()` de los objetos de valor, que se usa para pasar los datos a los records.
 - `compareTo()`, que devuelve un `int`.
