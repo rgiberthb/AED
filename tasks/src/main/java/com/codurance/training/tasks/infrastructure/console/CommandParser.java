@@ -10,6 +10,8 @@ import com.codurance.training.tasks.application.DeleteTask;
 import com.codurance.training.tasks.application.ReportPresenter;
 import com.codurance.training.tasks.application.ShowView;
 import com.codurance.training.tasks.application.UncheckTask;
+import com.codurance.training.tasks.domain.ByCreationDateView;
+import com.codurance.training.tasks.domain.ByDeadlineView;
 import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
@@ -18,6 +20,7 @@ import com.codurance.training.tasks.domain.DueTodayView;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBoard;
 import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TaskView;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -28,12 +31,18 @@ import java.util.function.Function;
 public final class CommandParser {
     private static final String CUSTOM_ID_FLAG = "--id";
 
+    private static final String VIEW_USAGE = "view by project | view by date | view by deadline";
+
     private final Map<String, Function<Arguments, Command>> commands = new LinkedHashMap<>();
+    private final Map<String, TaskView> views = new LinkedHashMap<>();
     private final PrintWriter out;
 
     public CommandParser(TaskBoard board, Calendar calendar, ReportPresenter presenter, PrintWriter out) {
         this.out = out;
-        commands.put("show", args -> new ShowView(board, new ByProjectView(), presenter));
+        views.put("project", new ByProjectView());
+        views.put("date", new ByCreationDateView());
+        views.put("deadline", new ByDeadlineView());
+        commands.put("view", args -> new ShowView(board, view(args), presenter));
         commands.put("add", args -> add(board, args));
         commands.put("check", args -> new CheckTask(board, taskId(args, "check <task ID>")));
         commands.put("uncheck", args -> new UncheckTask(board, taskId(args, "uncheck <task ID>")));
@@ -85,6 +94,17 @@ public final class CommandParser {
             throw new IllegalArgumentException(
                     String.format("Invalid date \"%s\": use the format yyyy-mm-dd.", text));
         }
+    }
+
+    private TaskView view(Arguments args) {
+        if (!args.first().equals("by")) {
+            throw new UsageError(VIEW_USAGE);
+        }
+        TaskView view = views.get(args.rest().all());
+        if (view == null) {
+            throw new UsageError(VIEW_USAGE);
+        }
+        return view;
     }
 
     private static TaskId taskId(Arguments args, String usage) {

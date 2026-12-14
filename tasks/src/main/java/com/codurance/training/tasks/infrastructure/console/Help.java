@@ -13,7 +13,9 @@ final class Help implements Command {
     @Override
     public void execute() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> <task description>");
         out.println("  add task <project name> --id <task ID> <task description>   (ID: letters and digits only)");

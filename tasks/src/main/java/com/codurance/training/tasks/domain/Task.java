@@ -38,6 +38,14 @@ public final class Task {
         return !done && deadline.falls(day);
     }
 
+    CreatedAt createdAt() {
+        return createdAt;
+    }
+
+    Deadline deadline() {
+        return deadline;
+    }
+
     TaskLine toLine() {
         return new TaskLine(done, id.toString(), description.toString());
     }

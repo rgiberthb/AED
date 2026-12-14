@@ -35,11 +35,11 @@ public final class ApplicationTest {
     }
 
     @Test
-    public void canAddProjectAndTaskAndShow() {
+    public void canAddProjectAndTaskAndViewByProject() {
         String output = runCommands(
                 "add project secrets",
                 "add task secrets Eat more lunch",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("secrets"));
         assertThat(output, containsString("1: Eat more lunch"));
@@ -51,7 +51,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets Eat more lunch",
                 "check 1",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("[x] 1: Eat more lunch"));
     }
@@ -68,7 +68,7 @@ public final class ApplicationTest {
                 "check 1",
                 "check 3",
                 "uncheck 3",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString(
                 "secrets" + NL +
@@ -83,7 +83,7 @@ public final class ApplicationTest {
 
     @Test
     public void emptyProjectsAreShownToo() {
-        String output = runCommands("add project empty", "show");
+        String output = runCommands("add project empty", "view by project");
         assertThat(output, is("> > empty" + NL + NL + "> "));
     }
 
@@ -99,7 +99,7 @@ public final class ApplicationTest {
                 "add task nowhere Do something",
                 "add project p",
                 "add task p First",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("[ ] 1: First"));
     }
@@ -204,7 +204,7 @@ public final class ApplicationTest {
                 "check groceries",
                 "deadline groceries 2026-12-14",
                 "uncheck groceries",
-                "show",
+                "view by project",
                 "today"
         );
         assertThat(output, containsString(
@@ -223,7 +223,7 @@ public final class ApplicationTest {
                 "add task home --id milk Buy milk",
                 "add task home --id milk Buy more milk",
                 "check buy-milk",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("Invalid task ID \"buy-milk\": only letters and digits are allowed." + NL));
         assertThat(output, containsString("A task with an ID of milk already exists." + NL));
@@ -236,7 +236,7 @@ public final class ApplicationTest {
                 "add project p",
                 "add task p --id 1 Custom",
                 "add task p Generated",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("    [ ] 1: Custom" + NL + "    [ ] 2: Generated" + NL));
     }
@@ -250,7 +250,7 @@ public final class ApplicationTest {
                 "delete second",
                 "check second",
                 "delete second",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("Could not find a task with an ID of second." + NL));
         assertThat(output, containsString("p" + NL + "    [ ] 1: First" + NL + NL));
@@ -264,10 +264,70 @@ public final class ApplicationTest {
                 "add task p --id x Old",
                 "delete x",
                 "add task p --id x New",
-                "show"
+                "view by project"
         );
         assertThat(output, containsString("    [ ] x: New" + NL));
         assertThat(output, not(containsString("already exists")));
+    }
+
+    @Test
+    public void showHasBeenReplacedByViewByProject() {
+        String output = runCommands("add project p", "show");
+        assertThat(output, containsString("I don't know what the command \"show\" is." + NL));
+    }
+
+    @Test
+    public void viewByDateGroupsTasksByCreationDate() {
+        String output = runCommands(
+                "add project a",
+                "add task a First",
+                "add project b",
+                "add task b Second",
+                "check 2",
+                "view by date"
+        );
+        assertThat(output, containsString(
+                "> 2026-12-14" + NL +
+                "    [ ] 1: First" + NL +
+                "    [x] 2: Second" + NL +
+                NL +
+                "> "));
+    }
+
+    @Test
+    public void viewByDeadlineSortsByDeadlineAndLeavesTasksWithoutOneForTheEnd() {
+        String output = runCommands(
+                "add project a",
+                "add task a Christmas",
+                "add task a Someday",
+                "add project b",
+                "add task b Tomorrow",
+                "add task b Also Christmas",
+                "deadline 1 2026-12-25",
+                "deadline 3 2026-12-15",
+                "deadline 4 2026-12-25",
+                "view by deadline"
+        );
+        assertThat(output, containsString(
+                "> 2026-12-15" + NL +
+                "    [ ] 3: Tomorrow" + NL +
+                NL +
+                "2026-12-25" + NL +
+                "    [ ] 1: Christmas" + NL +
+                "    [ ] 4: Also Christmas" + NL +
+                NL +
+                "No deadline" + NL +
+                "    [ ] 2: Someday" + NL +
+                NL +
+                "> "));
+    }
+
+    @Test
+    public void unknownViewsShowTheUsage() {
+        String output = runCommands("view by colour", "view");
+        assertThat(output, containsString(
+                "Usage: view by project | view by date | view by deadline" + NL +
+                "> Usage: view by project | view by date | view by deadline" + NL));
     }
 
     @Test

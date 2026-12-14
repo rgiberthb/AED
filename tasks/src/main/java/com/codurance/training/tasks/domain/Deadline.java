@@ -51,6 +51,6 @@ public final class Deadline implements Comparable<Deadline> {
 
     @Override
     public String toString() {
-        return isSet() ? date.toString() : "none";
+        return isSet() ? date.toString() : "No deadline";
     }
 }

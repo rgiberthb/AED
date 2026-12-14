@@ -48,4 +48,8 @@ public final class Projects {
     void forEach(Consumer<Project> action) {
         byName.values().forEach(action);
     }
+
+    void forEachTask(Consumer<Task> action) {
+        byName.values().forEach(project -> project.forEachTask(action));
+    }
 }

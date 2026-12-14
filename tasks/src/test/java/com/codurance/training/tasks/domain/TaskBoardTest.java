@@ -99,6 +99,36 @@ public class TaskBoardTest {
         board.delete(new TaskId("1"));
     }
 
+    @Test
+    public void byCreationDateViewGroupsTasksChronologically() {
+        board.addProject(new ProjectName("other"));
+        today = DAY.plusDays(2);
+        board.addTask(SECRETS, new Description("later"));
+        today = DAY;
+        board.addTask(new ProjectName("other"), new Description("earlier"));
+        board.addTask(SECRETS, new Description("same day"));
+
+        assertThat(board.view(new ByCreationDateView()), is(new Report(List.of(
+                new Section("2026-12-14", List.of(
+                        new TaskLine(false, "3", "same day"),
+                        new TaskLine(false, "2", "earlier"))),
+                new Section("2026-12-16", List.of(new TaskLine(false, "1", "later")))))));
+    }
+
+    @Test
+    public void byDeadlineViewSortsByDeadlineWithTasksWithoutDeadlineLast() {
+        board.addTask(SECRETS, new Description("none"));
+        board.addTask(SECRETS, new Description("late"));
+        board.addTask(SECRETS, new Description("soon"));
+        board.assignDeadline(new TaskId("2"), new Deadline(DAY.plusDays(9)));
+        board.assignDeadline(new TaskId("3"), new Deadline(DAY));
+
+        assertThat(board.view(new ByDeadlineView()), is(new Report(List.of(
+                new Section("2026-12-14", List.of(new TaskLine(false, "3", "soon"))),
+                new Section("2026-12-23", List.of(new TaskLine(false, "2", "late"))),
+                new Section("No deadline", List.of(new TaskLine(false, "1", "none")))))));
+    }
+
     @Test(expected = TaskNotFound.class)
     public void cannotAssignADeadlineToAnUnknownTask() {
         board.assignDeadline(new TaskId("7"), new Deadline(LocalDate.of(2026, 12, 24)));
