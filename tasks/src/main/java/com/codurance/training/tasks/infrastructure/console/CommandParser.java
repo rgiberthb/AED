@@ -12,6 +12,7 @@ import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.DueTodayView;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBoard;
 import com.codurance.training.tasks.domain.TaskId;
@@ -33,6 +34,7 @@ public final class CommandParser {
         commands.put("check", args -> new CheckTask(board, taskId(args, "check <task ID>")));
         commands.put("uncheck", args -> new UncheckTask(board, taskId(args, "uncheck <task ID>")));
         commands.put("deadline", args -> deadline(board, args));
+        commands.put("today", args -> new ShowView(board, new DueTodayView(calendar), presenter));
         commands.put("help", args -> new Help(out));
     }
 

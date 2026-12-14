@@ -156,6 +156,46 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void todayListsPendingTasksDueTodayGroupedByProject() {
+        String output = runCommands(
+                "add project secrets",
+                "add task secrets Due today",
+                "add task secrets Due tomorrow",
+                "add task secrets Done today",
+                "add task secrets No deadline",
+                "add project training",
+                "add task training Also due today",
+                "add project empty",
+                "deadline 1 2026-12-14",
+                "deadline 2 2026-12-15",
+                "deadline 3 2026-12-14",
+                "check 3",
+                "deadline 5 2026-12-14",
+                "today"
+        );
+        assertThat(output, containsString(
+                "> secrets" + NL +
+                "    [ ] 1: Due today" + NL +
+                NL +
+                "training" + NL +
+                "    [ ] 5: Also due today" + NL +
+                NL +
+                "> "));
+    }
+
+    @Test
+    public void todayDependsOnTheCurrentDate() {
+        today = TODAY.plusDays(1);
+        String output = runCommands(
+                "add project p",
+                "add task p Tomorrow's task",
+                "deadline 1 2026-12-15",
+                "today"
+        );
+        assertThat(output, containsString("[ ] 1: Tomorrow's task"));
+    }
+
+    @Test
     public void quitEndsTheSession() {
         String output = runCommands();
         assertThat(output, is("> "));

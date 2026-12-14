@@ -44,6 +44,22 @@ public class TaskBoardTest {
                         new TaskLine(false, "2", "b")))))));
     }
 
+    @Test
+    public void dueTodayViewOnlyShowsPendingTasksWhoseDeadlineIsToday() {
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 14);
+        board.addProject(new ProjectName("other"));
+        board.addTask(SECRETS, new Description("today"));
+        board.addTask(SECRETS, new Description("tomorrow"));
+        board.addTask(SECRETS, new Description("done"));
+        board.assignDeadline(new TaskId("1"), new Deadline(today));
+        board.assignDeadline(new TaskId("2"), new Deadline(today.plusDays(1)));
+        board.assignDeadline(new TaskId("3"), new Deadline(today));
+        board.check(new TaskId("3"));
+
+        assertThat(board.view(new DueTodayView(() -> today)), is(new Report(List.of(
+                new Section("secrets", List.of(new TaskLine(false, "1", "today")))))));
+    }
+
     @Test(expected = TaskNotFound.class)
     public void cannotAssignADeadlineToAnUnknownTask() {
         board.assignDeadline(new TaskId("7"), new Deadline(java.time.LocalDate.of(2026, 12, 24)));

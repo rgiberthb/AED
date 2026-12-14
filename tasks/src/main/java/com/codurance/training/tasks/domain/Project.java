@@ -5,6 +5,7 @@ import com.codurance.training.tasks.domain.report.TaskLine;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public final class Project {
     private final ProjectName name;
@@ -28,5 +29,15 @@ public final class Project {
             lines.add(task.toLine());
         }
         return new Section(name.toString(), lines);
+    }
+
+    Optional<Section> toSection(Predicate<Task> criterion) {
+        List<TaskLine> lines = new ArrayList<>();
+        for (Task task : tasks) {
+            if (criterion.test(task)) {
+                lines.add(task.toLine());
+            }
+        }
+        return lines.isEmpty() ? Optional.empty() : Optional.of(new Section(name.toString(), lines));
     }
 }

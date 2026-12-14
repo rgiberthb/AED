@@ -1,6 +1,7 @@
 package com.codurance.training.tasks.domain;
 
 import com.codurance.training.tasks.domain.report.TaskLine;
+import java.time.LocalDate;
 
 public final class Task {
     private final TaskId id;
@@ -29,6 +30,10 @@ public final class Task {
 
     boolean isIdentifiedBy(TaskId candidate) {
         return id.equals(candidate);
+    }
+
+    boolean isPendingAndDueOn(LocalDate day) {
+        return !done && deadline.falls(day);
     }
 
     TaskLine toLine() {
