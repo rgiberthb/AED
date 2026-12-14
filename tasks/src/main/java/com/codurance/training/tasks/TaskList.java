@@ -26,6 +26,10 @@ public final class TaskList {
         this.in = new BufferedReader(new InputStreamReader(System.in));
         this.out = new PrintWriter(System.out);
     }
+    public TaskList(BufferedReader in, PrintWriter out) {
+        this.in = in;
+        this.out = out;
+    }
 
     public void run() {
         while (true) {
