@@ -128,6 +128,30 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void assigningADeadlineToAnExistingTaskIsSilent() {
+        String output = runCommands(
+                "add project p",
+                "add task p Write report",
+                "deadline 1 2026-12-24"
+        );
+        assertThat(output, is("> > > > "));
+    }
+
+    @Test
+    public void deadlineRejectsUnknownTasksAndMalformedDates() {
+        String output = runCommands(
+                "add project p",
+                "add task p Write report",
+                "deadline 9 2026-12-24",
+                "deadline 1 24/12/2026",
+                "deadline 1"
+        );
+        assertThat(output, containsString("Could not find a task with an ID of 9." + NL));
+        assertThat(output, containsString("Invalid date \"24/12/2026\": use the format yyyy-mm-dd." + NL));
+        assertThat(output, containsString("Usage: deadline <task ID> <date>" + NL));
+    }
+
+    @Test
     public void quitEndsTheSession() {
         String output = runCommands();
         assertThat(output, is("> "));

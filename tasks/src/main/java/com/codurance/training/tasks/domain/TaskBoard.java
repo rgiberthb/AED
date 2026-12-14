@@ -27,6 +27,10 @@ public final class TaskBoard {
         projects.task(id).uncheck();
     }
 
+    public void assignDeadline(TaskId id, Deadline deadline) {
+        projects.task(id).assignDeadline(deadline);
+    }
+
     public Report view(TaskView view) {
         return view.render(projects);
     }

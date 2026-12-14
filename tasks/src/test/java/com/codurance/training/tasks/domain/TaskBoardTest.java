@@ -44,6 +44,11 @@ public class TaskBoardTest {
                         new TaskLine(false, "2", "b")))))));
     }
 
+    @Test(expected = TaskNotFound.class)
+    public void cannotAssignADeadlineToAnUnknownTask() {
+        board.assignDeadline(new TaskId("7"), new Deadline(java.time.LocalDate.of(2026, 12, 24)));
+    }
+
     @Test(expected = ProjectNotFound.class)
     public void cannotAddTasksToUnknownProjects() {
         board.addTask(new ProjectName("nowhere"), new Description("a"));

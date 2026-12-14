@@ -18,6 +18,7 @@ final class Help implements Command {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date>   (date as yyyy-mm-dd)");
         out.println();
     }
 }
