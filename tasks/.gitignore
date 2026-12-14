@@ -1,2 +1,4 @@
 target
 *.iml
+*:Zone.Identifier
+.idea/workspace.xml
