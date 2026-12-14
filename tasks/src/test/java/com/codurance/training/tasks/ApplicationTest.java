@@ -8,8 +8,11 @@ import org.junit.Test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 
 public final class ApplicationTest {
+    private static final String NL = System.lineSeparator();
 
     private String runCommands(String... commands) {
         StringBuilder input = new StringBuilder();
@@ -22,8 +25,7 @@ public final class ApplicationTest {
         PrintWriter out = new PrintWriter(outputStream, true);
         BufferedReader in = new BufferedReader(new StringReader(input.toString()));
 
-        TaskList taskList = new TaskList(in, out);
-        taskList.run();
+        new TaskList(in, out).run();
 
         return outputStream.toString();
     }
@@ -48,5 +50,80 @@ public final class ApplicationTest {
                 "show"
         );
         assertThat(output, containsString("[x] 1: Eat more lunch"));
+    }
+
+    @Test
+    public void showsEveryProjectInInsertionOrderWithSequentialIds() {
+        String output = runCommands(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training Four Elements of Simple Design",
+                "add task training SOLID",
+                "check 1",
+                "check 3",
+                "uncheck 3",
+                "show"
+        );
+        assertThat(output, containsString(
+                "secrets" + NL +
+                "    [x] 1: Eat more donuts." + NL +
+                "    [ ] 2: Destroy all humans." + NL +
+                NL +
+                "training" + NL +
+                "    [ ] 3: Four Elements of Simple Design" + NL +
+                "    [ ] 4: SOLID" + NL +
+                NL));
+    }
+
+    @Test
+    public void emptyProjectsAreShownToo() {
+        String output = runCommands("add project empty", "show");
+        assertThat(output, is("> > empty" + NL + NL + "> "));
+    }
+
+    @Test
+    public void reportsUnknownProject() {
+        String output = runCommands("add task nowhere Do something");
+        assertThat(output, containsString("Could not find a project with the name \"nowhere\"." + NL));
+    }
+
+    @Test
+    public void failedTaskCreationDoesNotConsumeAnId() {
+        String output = runCommands(
+                "add task nowhere Do something",
+                "add project p",
+                "add task p First",
+                "show"
+        );
+        assertThat(output, containsString("[ ] 1: First"));
+    }
+
+    @Test
+    public void reportsUnknownTask() {
+        String output = runCommands("check 42");
+        assertThat(output, containsString("Could not find a task with an ID of 42." + NL));
+    }
+
+    @Test
+    public void reportsUnknownCommand() {
+        String output = runCommands("fly");
+        assertThat(output, containsString("I don't know what the command \"fly\" is." + NL));
+    }
+
+    @Test
+    public void helpListsCommands() {
+        String output = runCommands("help");
+        assertThat(output, containsString("Commands:"));
+        assertThat(output, containsString("  add project <project name>"));
+        assertThat(output, containsString("  check <task ID>"));
+    }
+
+    @Test
+    public void quitEndsTheSession() {
+        String output = runCommands();
+        assertThat(output, is("> "));
+        assertThat(output, not(containsString("Could not")));
     }
 }

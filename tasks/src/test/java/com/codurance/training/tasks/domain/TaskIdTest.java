@@ -6,7 +6,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public class TaskIdTest {
-
     @Test
     public void acceptsAlphanumeric() {
         TaskId id = new TaskId("abc123");
