@@ -121,6 +121,13 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void malformedCommandsShowTheirUsageInsteadOfCrashing() {
+        String output = runCommands("add task", "check");
+        assertThat(output, containsString("Usage: add task <project name> <task description>" + NL));
+        assertThat(output, containsString("Usage: check <task ID>" + NL));
+    }
+
+    @Test
     public void quitEndsTheSession() {
         String output = runCommands();
         assertThat(output, is("> "));
