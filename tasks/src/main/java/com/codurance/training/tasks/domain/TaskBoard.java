@@ -16,7 +16,15 @@ public final class TaskBoard {
 
     public void addTask(ProjectName projectName, Description description) {
         Project project = projects.named(projectName);
-        project.add(new Task(ids.next(), description));
+        project.add(new Task(nextFreeId(), description));
+    }
+
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        Project project = projects.named(projectName);
+        if (projects.contain(id)) {
+            throw new DuplicateTaskId(id);
+        }
+        project.add(new Task(id, description));
     }
 
     public void check(TaskId id) {
@@ -33,5 +41,13 @@ public final class TaskBoard {
 
     public Report view(TaskView view) {
         return view.render(projects);
+    }
+
+    private TaskId nextFreeId() {
+        TaskId candidate = ids.next();
+        while (projects.contain(candidate)) {
+            candidate = ids.next();
+        }
+        return candidate;
     }
 }

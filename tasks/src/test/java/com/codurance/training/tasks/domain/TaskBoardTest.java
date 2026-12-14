@@ -60,6 +60,25 @@ public class TaskBoardTest {
                 new Section("secrets", List.of(new TaskLine(false, "1", "today")))))));
     }
 
+    @Test
+    public void acceptsCustomIdsAndGeneratedIdsSkipThemWhenTaken() {
+        board.addTask(SECRETS, new TaskId("1"), new Description("custom one"));
+        board.addTask(SECRETS, new TaskId("groceries"), new Description("custom word"));
+        board.addTask(SECRETS, new Description("generated"));
+
+        assertThat(board.view(new ByProjectView()), is(new Report(List.of(
+                new Section("secrets", List.of(
+                        new TaskLine(false, "1", "custom one"),
+                        new TaskLine(false, "groceries", "custom word"),
+                        new TaskLine(false, "2", "generated")))))));
+    }
+
+    @Test(expected = DuplicateTaskId.class)
+    public void rejectsRepeatedIds() {
+        board.addTask(SECRETS, new Description("generated"));
+        board.addTask(SECRETS, new TaskId("1"), new Description("clash"));
+    }
+
     @Test(expected = TaskNotFound.class)
     public void cannotAssignADeadlineToAnUnknownTask() {
         board.assignDeadline(new TaskId("7"), new Deadline(java.time.LocalDate.of(2026, 12, 24)));

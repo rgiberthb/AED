@@ -30,6 +30,10 @@ public final class Projects {
         throw new TaskNotFound(id);
     }
 
+    boolean contain(TaskId id) {
+        return byName.values().stream().anyMatch(project -> project.find(id).isPresent());
+    }
+
     void forEach(Consumer<Project> action) {
         byName.values().forEach(action);
     }

@@ -2,6 +2,7 @@ package com.codurance.training.tasks.infrastructure.console;
 
 import com.codurance.training.tasks.application.AddProject;
 import com.codurance.training.tasks.application.AddTask;
+import com.codurance.training.tasks.application.AddTaskWithId;
 import com.codurance.training.tasks.application.AssignDeadline;
 import com.codurance.training.tasks.application.CheckTask;
 import com.codurance.training.tasks.application.Command;
@@ -24,6 +25,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 public final class CommandParser {
+    private static final String CUSTOM_ID_FLAG = "--id";
+
     private final Map<String, Function<Arguments, Command>> commands = new LinkedHashMap<>();
     private final PrintWriter out;
 
@@ -55,11 +58,16 @@ public final class CommandParser {
             return new AddProject(board, new ProjectName(rest.requireAll("add project <project name>")));
         }
         if (what.equals("task")) {
-            String usage = "add task <project name> <task description>";
+            String usage = "add task <project name> [--id <task ID>] <task description>";
             ProjectName project = new ProjectName(rest.requireFirst(usage));
-            return new AddTask(board, project, new Description(rest.rest().requireAll(usage)));
+            Arguments task = rest.rest();
+            if (task.first().equals(CUSTOM_ID_FLAG)) {
+                TaskId id = new TaskId(task.rest().requireFirst(usage));
+                return new AddTaskWithId(board, project, id, new Description(task.rest().rest().requireAll(usage)));
+            }
+            return new AddTask(board, project, new Description(task.requireAll(usage)));
         }
-        throw new UsageError("add project <project name> | add task <project name> <task description>");
+        throw new UsageError("add project <project name> | add task <project name> [--id <task ID>] <task description>");
     }
 
     private static Command deadline(TaskBoard board, Arguments args) {

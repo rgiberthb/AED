@@ -127,7 +127,7 @@ public final class ApplicationTest {
     @Test
     public void malformedCommandsShowTheirUsageInsteadOfCrashing() {
         String output = runCommands("add task", "check");
-        assertThat(output, containsString("Usage: add task <project name> <task description>" + NL));
+        assertThat(output, containsString("Usage: add task <project name> [--id <task ID>] <task description>" + NL));
         assertThat(output, containsString("Usage: check <task ID>" + NL));
     }
 
@@ -193,6 +193,52 @@ public final class ApplicationTest {
                 "today"
         );
         assertThat(output, containsString("[ ] 1: Tomorrow's task"));
+    }
+
+    @Test
+    public void tasksCanHaveCustomAlphanumericIdsUsableByEveryCommand() {
+        String output = runCommands(
+                "add project home",
+                "add task home --id groceries Buy milk and eggs",
+                "add task home Clean the kitchen",
+                "check groceries",
+                "deadline groceries 2026-12-14",
+                "uncheck groceries",
+                "show",
+                "today"
+        );
+        assertThat(output, containsString(
+                "home" + NL +
+                "    [ ] groceries: Buy milk and eggs" + NL +
+                "    [ ] 1: Clean the kitchen" + NL));
+        assertThat(output, containsString(
+                "> home" + NL + "    [ ] groceries: Buy milk and eggs" + NL + NL + "> "));
+    }
+
+    @Test
+    public void customIdsCannotContainSpecialCharactersOrBeRepeated() {
+        String output = runCommands(
+                "add project home",
+                "add task home --id buy-milk Buy milk",
+                "add task home --id milk Buy milk",
+                "add task home --id milk Buy more milk",
+                "check buy-milk",
+                "show"
+        );
+        assertThat(output, containsString("Invalid task ID \"buy-milk\": only letters and digits are allowed." + NL));
+        assertThat(output, containsString("A task with an ID of milk already exists." + NL));
+        assertThat(output, containsString("home" + NL + "    [ ] milk: Buy milk" + NL + NL));
+    }
+
+    @Test
+    public void generatedIdsNeverCollideWithCustomOnes() {
+        String output = runCommands(
+                "add project p",
+                "add task p --id 1 Custom",
+                "add task p Generated",
+                "show"
+        );
+        assertThat(output, containsString("    [ ] 1: Custom" + NL + "    [ ] 2: Generated" + NL));
     }
 
     @Test
