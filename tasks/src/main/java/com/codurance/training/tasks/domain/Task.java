@@ -6,12 +6,14 @@ import java.time.LocalDate;
 public final class Task {
     private final TaskId id;
     private final Description description;
+    private final CreatedAt createdAt;
     private boolean done;
     private Deadline deadline;
 
-    public Task(TaskId id, Description description) {
+    public Task(TaskId id, Description description, CreatedAt createdAt) {
         this.id = id;
         this.description = description;
+        this.createdAt = createdAt;
         this.done = false;
         this.deadline = Deadline.none();
     }

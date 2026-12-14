@@ -31,7 +31,7 @@ public final class TaskList {
     public TaskList(BufferedReader in, PrintWriter out, Calendar calendar) {
         this.in = in;
         this.out = out;
-        TaskBoard board = new TaskBoard(new SequentialTaskIdGenerator());
+        TaskBoard board = new TaskBoard(new SequentialTaskIdGenerator(), calendar);
         this.parser = new CommandParser(board, calendar, new ConsoleReportPresenter(out), out);
     }
 

@@ -5,9 +5,11 @@ import com.codurance.training.tasks.domain.report.Report;
 public final class TaskBoard {
     private final Projects projects = new Projects();
     private final TaskIdGenerator ids;
+    private final Calendar calendar;
 
-    public TaskBoard(TaskIdGenerator ids) {
+    public TaskBoard(TaskIdGenerator ids, Calendar calendar) {
         this.ids = ids;
+        this.calendar = calendar;
     }
 
     public void addProject(ProjectName name) {
@@ -16,7 +18,7 @@ public final class TaskBoard {
 
     public void addTask(ProjectName projectName, Description description) {
         Project project = projects.named(projectName);
-        project.add(new Task(nextFreeId(), description));
+        project.add(new Task(nextFreeId(), description, createdToday()));
     }
 
     public void addTask(ProjectName projectName, TaskId id, Description description) {
@@ -24,7 +26,7 @@ public final class TaskBoard {
         if (projects.contain(id)) {
             throw new DuplicateTaskId(id);
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, createdToday()));
     }
 
     public void check(TaskId id) {
@@ -45,6 +47,10 @@ public final class TaskBoard {
 
     public Report view(TaskView view) {
         return view.render(projects);
+    }
+
+    private CreatedAt createdToday() {
+        return new CreatedAt(calendar.today());
     }
 
     private TaskId nextFreeId() {

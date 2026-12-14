@@ -3,6 +3,7 @@ package com.codurance.training.tasks.domain;
 import com.codurance.training.tasks.domain.report.Report;
 import com.codurance.training.tasks.domain.report.Section;
 import com.codurance.training.tasks.domain.report.TaskLine;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -13,11 +14,14 @@ import static org.hamcrest.Matchers.is;
 public class TaskBoardTest {
     private static final ProjectName SECRETS = new ProjectName("secrets");
 
+    private static final LocalDate DAY = LocalDate.of(2026, 12, 14);
+
+    private LocalDate today = DAY;
     private TaskBoard board;
 
     @Before
     public void setUp() {
-        board = new TaskBoard(new SequentialTaskIdGenerator());
+        board = new TaskBoard(new SequentialTaskIdGenerator(), () -> today);
         board.addProject(SECRETS);
     }
 
@@ -46,7 +50,7 @@ public class TaskBoardTest {
 
     @Test
     public void dueTodayViewOnlyShowsPendingTasksWhoseDeadlineIsToday() {
-        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 14);
+        LocalDate today = LocalDate.of(2026, 12, 14);
         board.addProject(new ProjectName("other"));
         board.addTask(SECRETS, new Description("today"));
         board.addTask(SECRETS, new Description("tomorrow"));
@@ -97,7 +101,7 @@ public class TaskBoardTest {
 
     @Test(expected = TaskNotFound.class)
     public void cannotAssignADeadlineToAnUnknownTask() {
-        board.assignDeadline(new TaskId("7"), new Deadline(java.time.LocalDate.of(2026, 12, 24)));
+        board.assignDeadline(new TaskId("7"), new Deadline(LocalDate.of(2026, 12, 24)));
     }
 
     @Test(expected = ProjectNotFound.class)
