@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
 import java.io.StringReader;
+import java.time.LocalDate;
 import org.junit.Test;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -13,6 +14,9 @@ import static org.hamcrest.Matchers.not;
 
 public final class ApplicationTest {
     private static final String NL = System.lineSeparator();
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 14);
+
+    private LocalDate today = TODAY;
 
     private String runCommands(String... commands) {
         StringBuilder input = new StringBuilder();
@@ -25,7 +29,7 @@ public final class ApplicationTest {
         PrintWriter out = new PrintWriter(outputStream, true);
         BufferedReader in = new BufferedReader(new StringReader(input.toString()));
 
-        new TaskList(in, out).run();
+        new TaskList(in, out, () -> today).run();
 
         return outputStream.toString();
     }

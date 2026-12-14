@@ -9,6 +9,7 @@ import com.codurance.training.tasks.application.ReportPresenter;
 import com.codurance.training.tasks.application.ShowView;
 import com.codurance.training.tasks.application.UncheckTask;
 import com.codurance.training.tasks.domain.ByProjectView;
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -25,7 +26,7 @@ public final class CommandParser {
     private final Map<String, Function<Arguments, Command>> commands = new LinkedHashMap<>();
     private final PrintWriter out;
 
-    public CommandParser(TaskBoard board, ReportPresenter presenter, PrintWriter out) {
+    public CommandParser(TaskBoard board, Calendar calendar, ReportPresenter presenter, PrintWriter out) {
         this.out = out;
         commands.put("show", args -> new ShowView(board, new ByProjectView(), presenter));
         commands.put("add", args -> add(board, args));
