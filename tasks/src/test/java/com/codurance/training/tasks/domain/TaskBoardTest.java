@@ -134,6 +134,23 @@ public class TaskBoardTest {
         board.assignDeadline(new TaskId("7"), new Deadline(LocalDate.of(2026, 12, 24)));
     }
 
+    @Test(expected = DuplicateProject.class)
+    public void rejectsProjectsWithAnExistingName() {
+        board.addProject(SECRETS);
+    }
+
+    @Test
+    public void aRejectedDuplicateProjectKeepsTheOriginalTasks() {
+        board.addTask(SECRETS, new Description("keep me"));
+        try {
+            board.addProject(SECRETS);
+        } catch (DuplicateProject expected) {
+        }
+
+        assertThat(board.view(new ByProjectView()), is(new Report(List.of(
+                new Section("secrets", List.of(new TaskLine(false, "1", "keep me")))))));
+    }
+
     @Test(expected = ProjectNotFound.class)
     public void cannotAddTasksToUnknownProjects() {
         board.addTask(new ProjectName("nowhere"), new Description("a"));

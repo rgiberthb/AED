@@ -331,6 +331,18 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void addingAnExistingProjectIsRejectedAndKeepsItsTasks() {
+        String output = runCommands(
+                "add project p",
+                "add task p Important",
+                "add project p",
+                "view by project"
+        );
+        assertThat(output, containsString("A project with the name \"p\" already exists." + NL));
+        assertThat(output, containsString("p" + NL + "    [ ] 1: Important" + NL + NL));
+    }
+
+    @Test
     public void quitEndsTheSession() {
         String output = runCommands();
         assertThat(output, is("> "));

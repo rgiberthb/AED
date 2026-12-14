@@ -9,6 +9,9 @@ public final class Projects {
     private final Map<ProjectName, Project> byName = new LinkedHashMap<>();
 
     void add(ProjectName name) {
+        if (byName.containsKey(name)) {
+            throw new DuplicateProject(name);
+        }
         byName.put(name, new Project(name));
     }
 
