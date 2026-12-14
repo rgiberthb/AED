@@ -14,9 +14,13 @@ abstract class GroupedView<K extends Comparable<K>> implements TaskView {
         SortedMap<K, List<TaskLine>> groups = new TreeMap<>();
         projects.forEachTask(task -> groups.computeIfAbsent(keyOf(task), key -> new ArrayList<>()).add(task.toLine()));
         List<Section> sections = new ArrayList<>();
-        groups.forEach((key, lines) -> sections.add(new Section(key.toString(), lines)));
+        groups.forEach((key, lines) -> sections.add(new Section(headingOf(key), lines)));
         return new Report(sections);
     }
 
     abstract K keyOf(Task task);
+
+    String headingOf(K key) {
+        return key.toString();
+    }
 }
